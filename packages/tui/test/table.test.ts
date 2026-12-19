@@ -40,6 +40,35 @@ test("a table lays its columns out in its width, scrolls, and picks a row", () =
   assert.deepEqual(picked, ["c", "b"])
 })
 
+test("ambiguous-width text and ellipses leave room for the next column", () => {
+  for (const width of [1, 2]) {
+    const app = createTestApp({
+      columns: 11,
+      rows: 3,
+      view: (frame) => {
+        frame.cells.ambiguousWidth = width
+        Table.Root(
+          frame,
+          {
+            columns: [{ label: "ΩΩ" }, { label: "code", width: 4, align: "right" }],
+            rows: [
+              { value: "short", cells: ["ΩΩ", "4528"] },
+              { value: "long", cells: ["ΩΩΩΩΩΩ", "4528"] },
+            ],
+          },
+          (root) => Table.Content(root, frame.rect),
+        )
+      },
+    })
+    assert.deepEqual(
+      app.screen(),
+      width === 1
+        ? ["ΩΩ     code", "ΩΩ     4528", "ΩΩΩΩΩΩ 4528"]
+        : ["ΩΩ   code", "ΩΩ   4528", "ΩΩ… 4528"],
+    )
+  }
+})
+
 test("an agent picks a row by its value", () => {
   const app = createTestApp({
     columns: 30,
