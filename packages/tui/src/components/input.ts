@@ -12,6 +12,7 @@ import {
   singleLineSuggestion,
 } from "./text-field.ts"
 import { drawTextRow } from "./text-selection.ts"
+import type { TextMark } from "./text-marks.ts"
 
 /** @experimental */
 interface InputProps extends RootProps {
@@ -38,6 +39,11 @@ interface InputProps extends RootProps {
   required?: boolean
   /** The most characters it takes. Later ones are dropped. */
   maxLength?: number
+  /**
+   * Ranges of the text drawn in a style of their own: a command, a mention. `start` and `end`
+   * count UTF-16 code units of the value, as a cursor does, and a selection still draws over them.
+   */
+  marks?: readonly TextMark[]
   /**
    * Ghost text drawn after the caret while it's at the end of the text: what a completion would
    * add. Line breaks and tabs become spaces, as a paste's do. Tab or Right takes it, as a
@@ -75,7 +81,7 @@ function createInput() {
       const offset = Math.min(column, shown)
       const end = indexAtColumn(value, offset + columns - shown, ambiguous, at)
       state.offset = offset
-      drawTextRow(field, y, value.slice(at, end), style, at)
+      drawTextRow(field, y, value.slice(at, end), style, at, 0, field.props.marks)
       if (field.focused) {
         const ghost = shownSuggestion(field, singleLineSuggestion)
         if (ghost) {

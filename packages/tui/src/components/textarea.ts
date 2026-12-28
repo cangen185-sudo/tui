@@ -108,7 +108,7 @@ function createTextarea() {
       state.offset = offset
       for (let row = 0; row < rect.rows && offset + row < rows.length; row++) {
         const { start, end } = rows[offset + row]
-        drawTextRow(field, y + row, value.slice(start, end), style, start)
+        drawTextRow(field, y + row, value.slice(start, end), style, start, 0, field.props.marks)
       }
       if (field.focused && at >= offset && at < offset + rect.rows) {
         const logical = widthOf(value.slice(rows[at].start, state.cursor), width)
