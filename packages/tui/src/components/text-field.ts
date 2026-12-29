@@ -13,6 +13,7 @@ import {
   type Part,
   type PrimitiveContext,
 } from "../primitive/primitive.ts"
+import { createInputHistory } from "../behaviors/input-history.ts"
 import type { Key } from "../terminal/keys.ts"
 import {
   clusterAt,
@@ -44,6 +45,8 @@ function fieldState<Props extends InputProps>(context: PrimitiveContext<Props>) 
   )
   return { value, ...textCursor(value.get()), offset: 0 }
 }
+
+const NO_ENTRIES: readonly string[] = []
 
 function takesFieldKeys(props: InputProps) {
   return !props.disabled && (!props.readOnly || props.selectable === true)
@@ -181,6 +184,8 @@ function fieldApi<
   apply: (state: MultilineEditingState, key: Key) => Edit | null,
   modEnter?: () => boolean,
   normalize: (text: string) => string = unchanged,
+  /** Whether Up or Down is free to leave the field: always, unless the field says otherwise. */
+  atEdge?: (direction: "up" | "down") => boolean,
 ) {
   function afterChange(value: string, cursor: number) {
     if (state.selection) {
@@ -189,14 +194,26 @@ function fieldApi<
     moveCursor(state, textBoundary(value, cursor), false)
   }
 
-  function set(value: string, reason: string) {
+  function set(value: string, reason: string, key: Key | null = null) {
     const props = context.props()
-    if (props.disabled || props.readOnly || !state.value.set(value, reason, null)) {
+    if (props.disabled || props.readOnly || !state.value.set(value, reason, key)) {
       return false
     }
     afterChange(value, value.length)
     return true
   }
+
+  const history = createInputHistory({
+    entries: () => context.props().history ?? NO_ENTRIES,
+    read: () => state.value.get(),
+    // The entry comes back through the field's own set, with the key that asked for it, and the
+    // field's `maxLength` still applies to what it takes.
+    write: (value, key) =>
+      set(limitedText(value, context.props().maxLength), "history-recall", key),
+    // A range selected in the field keeps Up and Down for the selection, not the entries.
+    atEdge: (direction) =>
+      activeSelection(state) === null && (atEdge === undefined || atEdge(direction)),
+  })
 
   function accept(key: Key, value: string, cursor: number) {
     const props = context.props()
@@ -233,11 +250,16 @@ function fieldApi<
     const value = state.value.get()
     const enter = key.name === "enter" && key.alone && !key.alt && !key.shift
     if (enter && props.onSubmit && !props.readOnly && key.ctrl === (modEnter?.() === true)) {
+      history.reset()
       props.onSubmit(value, key)
       return true
     }
     const cursor = Math.max(0, Math.min(value.length, state.cursor))
     if (accept(key, value, cursor)) {
+      return true
+    }
+    if (history.keys(key)) {
+      context.redraw()
       return true
     }
     const anchor = props.selectable ? (activeSelection(state)?.anchor.cursor ?? cursor) : undefined
@@ -293,6 +315,7 @@ function fieldApi<
       if (!submit) {
         return false
       }
+      history.reset()
       submit(state.value.get(), null)
       return true
     },

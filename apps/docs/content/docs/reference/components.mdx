@@ -209,7 +209,7 @@ One line of text, edited the way a shell edits.
 | Prop                            | Description                                                                                              |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `value`, `defaultValue`         | The text.                                                                                                |
-| `onValueChange(value, details)` | Reasons: `input-change`, `clear-press`, `suggestion-accept`, or `imperative`.                            |
+| `onValueChange(value, details)` | Reasons: `input-change`, `clear-press`, `suggestion-accept`, `history-recall`, or `imperative`.          |
 | `placeholder`                   | Drawn dimmed while the input is empty.                                                                   |
 | `onSubmit(value, key)`          | Enter, typed on its own; `key` is null when the program or an agent submits.                             |
 | `disabled`, `readOnly`          | Both prevent edits. A disabled input is dimmed and takes no focus.                                       |
@@ -220,6 +220,7 @@ One line of text, edited the way a shell edits.
 | `maxLength`                     | The most characters it takes. Later ones are dropped.                                                    |
 | `suggestion`                    | Ghost text drawn after the caret; Tab or Right takes it. See [ghost text](#ghost-text).                  |
 | `marks`                         | Ranges drawn in a style of their own, such as a command or a mention. See [styled marks](#styled-marks). |
+| `history`                       | Earlier entries, oldest first: Up walks back through them, Down forward, and past the newest the draft.  |
 | `onKey(key)`                    | Keys it does not take itself, after editing. Return true when it took one.                               |
 
 Parts: `Root`, `Field`, `Message`. `Field` takes the focus and sets `frame.cursor` while focused; `Message` takes a rect one row high. `root.api.setValue(value)` replaces the text and `root.api.clear()` empties it.
@@ -231,7 +232,7 @@ Text with a cursor, wrapped to its width at spaces and beside Chinese and Japane
 | Prop                            | Description                                                                                                       |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `value`, `defaultValue`         | The text, with lines separated by `\n`.                                                                           |
-| `onValueChange(value, details)` | Reasons: `input-change`, `clear-press`, `suggestion-accept`, or `imperative`.                                     |
+| `onValueChange(value, details)` | Reasons: `input-change`, `clear-press`, `suggestion-accept`, `history-recall`, or `imperative`.                   |
 | `placeholder`                   | Drawn dimmed while the textarea is empty.                                                                         |
 | `onSubmit(value, key)`          | Enter, typed on its own; `key` is null when the program or an agent submits. Without it, Enter starts a new line. |
 | `submitShortcut`                | `"enter"`, with Shift+Enter for a new line, or `"mod+enter"`, with Enter for a new line. `"enter"` unless set.    |
@@ -243,6 +244,7 @@ Text with a cursor, wrapped to its width at spaces and beside Chinese and Japane
 | `maxLength`                     | The most characters it takes. Later ones are dropped.                                                             |
 | `suggestion`                    | Ghost text drawn after the caret; Tab or Right takes it. See [ghost text](#ghost-text).                           |
 | `marks`                         | Ranges drawn in a style of their own, such as a command or a mention. See [styled marks](#styled-marks).          |
+| `history`                       | Earlier entries, oldest first: Up recalls at the first row, Down at the last, and past the newest the draft.      |
 | `onKey(key)`                    | Keys it does not take itself, after editing. Return true when it took one.                                        |
 
 Parts: `Root`, `Field`, `Message`. A paste keeps its lines, and `root.api.rows(columns)` says how many rows the text needs. `Message` takes a rect one row high. `root.api.clear()` empties the text. Long lines break at spaces and tabs, never at a no-break space (U+00A0), a narrow no-break space (U+202F) or a word joiner (U+2060).
